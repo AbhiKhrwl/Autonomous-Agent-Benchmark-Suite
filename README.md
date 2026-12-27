@@ -9,7 +9,7 @@ Access the Benchmark Suite here: **[Your GitHub Pages Link]**
 
 ## 🏛️ Architecture Overview
 
-This suite provides two distinct environmental models to test the robustness of automation agents:
+This suite provides three distinct environmental models to test the robustness of automation agents:
 
 ### 1. Level 1: SPA Challenge (`spa.html`)
 - **Type**: Single Page Application.
@@ -22,6 +22,12 @@ This suite provides two distinct environmental models to test the robustness of 
 - **Complexity**: Extreme.
 - **Target**: Focuses on **Cold Start Detection**.
 - **Behavior**: Every "Next" click triggers a **Full Browser Reload**. The agent's memory is wiped on every step transition, requiring persistent storage or rapid re-detection.
+
+### 3. Level 3: Continuous Document Portal (`continuous.html`)
+- **Type**: Zero-refresh Single Page Application.
+- **Complexity**: Continuous.
+- **Target**: Tests browser extensions against randomized PDF filename, signature, and size requirements.
+- **Behavior**: Three upload slots validate locally and independently. Passing increments a live streak and advances that slot in place; pause and skip controls support manual inspection without reloading.
 
 ---
 
