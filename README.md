@@ -29,6 +29,11 @@ This suite provides three distinct environmental models to test the robustness o
 - **Target**: Tests browser extensions against randomized PDF filename, signature, and size requirements.
 - **Behavior**: Three upload slots validate locally and independently. Passing increments a live streak and advances that slot in place; pause and skip controls support manual inspection without reloading.
 
+### 4. Level 4: Photo & Signature QA Lab (`photo-signature.html`)
+- **Type**: Local-only image validation and camera test bench.
+- **Target**: Tests extension handling of passport-photo and triple-signature upload rules.
+- **Behavior**: Checks exact filenames, JPEG content, inclusive size boundaries, image decoding, signature dimensions, camera capture, mobile photo selection, and human visual-review checklists. File previews and analysis stay in the browser; this is not an official application portal.
+
 ---
 
 ## 🏗️ Torture Zones (Challenges)

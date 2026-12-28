@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" href="data:,">
+    <title>Photo &amp; Signature QA Lab | Sovereign QA</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0d1117;
+            --panel: #161b22;
+            --surface: #010409;
+            --border: #30363d;
+            --text: #c9d1d9;
+            --muted: #8b949e;
+            --blue: #58a6ff;
+            --orange: #ff9933;
+            --green: #3fb950;
+            --red: #f85149;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 28px 18px 48px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Segoe UI", system-ui, sans-serif;
+        }
+        button, input { font: inherit; }
+        button { cursor: pointer; }
+        .portal { width: min(1120px, 100%); margin: 0 auto; }
+        .back-link { color: var(--blue); text-decoration: none; }
+        .back-link:hover { text-decoration: underline; }
+        .hero {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 24px;
+            margin: 20px 0 24px;
+        }
+        h1 { margin: 0 0 9px; color: #fff; font-size: clamp(1.8rem, 4vw, 2.6rem); }
+        h2 { margin: 0; color: #fff; font-size: 1.28rem; }
+        h3 { margin: 0 0 10px; color: #fff; font-size: 1rem; }
+        p { line-height: 1.55; }
+        .intro { max-width: 720px; margin: 0; color: var(--muted); }
+        .local-note {
+            max-width: 300px;
+            padding: 12px 14px;
+            color: #aff5b4;
+            background: rgba(63, 185, 80, .08);
+            border: 1px solid rgba(63, 185, 80, .35);
+            border-radius: 8px;
+            font-size: .86rem;
+            line-height: 1.45;
+        }
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .summary-card, .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+        .summary-card { padding: 16px 18px; }
+        .summary-card span { display: block; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; }
+        .summary-card strong { display: block; margin-top: 5px; color: #fff; font-size: 1.2rem; }
+        .panel { margin-top: 18px; padding: 24px; }
+        .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 10px; }
+        .section-copy { margin: 0 0 18px; color: var(--muted); font-size: .92rem; }
+        .spec-badge {
+            padding: 5px 10px;
+            color: #a5d6ff;
+            border: 1px solid rgba(88, 166, 255, .4);
+            border-radius: 999px;
+            font-size: .74rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .upload-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(240px, .9fr); gap: 18px; }
+        .file-label { display: block; margin-bottom: 8px; color: var(--text); font-weight: 650; }
+        .file-input {
+            width: 100%;
+            padding: 10px;
+            color: var(--text);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+        .file-input::file-selector-button {
+            margin-right: 10px;
+            padding: 7px 10px;
+            color: #fff;
+            background: #21262d;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .preview {
+            display: grid;
+            min-height: 210px;
+            place-items: center;
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        .preview img { display: block; max-width: 100%; max-height: 360px; object-fit: contain; }
+        .preview-placeholder { padding: 20px; color: #667085; text-align: center; }
+        .file-meta { margin: 8px 0 0; color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+        .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 18px 0 0; padding: 0; list-style: none; }
+        .check {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            padding: 9px 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: .86rem;
+            line-height: 1.4;
+        }
+        .check input { flex: 0 0 auto; width: 17px; height: 17px; margin: 1px 0 0; accent-color: var(--green); }
+        .results { display: grid; gap: 7px; margin-top: 16px; }
+        .result {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            padding: 8px 10px;
+            color: var(--muted);
+            background: var(--surface);
+            border-radius: 5px;
+            font-size: .85rem;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+        .result[data-state="pass"] { color: #aff5b4; }
+        .result[data-state="fail"] { color: #ffb8b2; }
+        .result[data-state="info"] { color: #a5d6ff; }
+        .result-icon { flex: 0 0 18px; font-weight: 800; }
+        .subpanel {
+            margin-top: 18px;
+            padding: 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        .camera-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+        .camera-view {
+            display: grid;
+            min-height: 240px;
+            place-items: center;
+            overflow: hidden;
+            position: relative;
+            background: #05080c;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        .camera-view video, .camera-view img { display: block; width: 100%; max-height: 360px; object-fit: contain; }
+        .camera-placeholder { padding: 18px; color: var(--muted); text-align: center; }
+        .camera-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .button {
+            padding: 9px 13px;
+            color: #fff;
+            background: #21262d;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-weight: 650;
+        }
+        .button:hover { border-color: var(--blue); }
+        .button.primary { background: #1f6feb; border-color: #1f6feb; }
+        .button.capture { background: #238636; border-color: #238636; }
+        .button:disabled { cursor: not-allowed; opacity: .55; }
+        .advisory { margin: 10px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+        details {
+            margin-top: 18px;
+            padding: 14px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        summary { color: var(--blue); cursor: pointer; font-weight: 700; }
+        details ol { margin: 12px 0 0; padding-left: 22px; color: var(--muted); font-size: .88rem; line-height: 1.7; }
+        .footer { margin-top: 22px; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+        @media (max-width: 760px) {
+            .hero { flex-direction: column; }
+            .local-note { max-width: none; }
+            .upload-row { grid-template-columns: 1fr; }
+            .summary { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 560px) {
+            body { padding: 18px 12px 32px; }
+            .panel { padding: 18px 14px; }
+            .checks, .camera-grid { grid-template-columns: 1fr; }
+            .panel-heading { align-items: flex-start; flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+<main class="portal">
+    <a class="back-link" href="index.html">← Benchmark suite</a>
+    <header class="hero">
+        <div>
+            <h1>Photo &amp; Signature QA Lab</h1>
+            <p class="intro">A browser-extension test bench for the photo, live-photo, and triple-signature rules in the supplied instructions. Check filename, real JPEG bytes, size boundaries, image dimensions, previews, camera interactions, and visual-review workflows.</p>
+        </div>
+        <aside class="local-note"><strong>Local-only test page.</strong> Selected files and camera frames stay in this browser tab; nothing is uploaded, saved, or transmitted. This is not an official application portal.</aside>
+    </header>
+
+    <section class="summary" aria-label="Validation summary" aria-live="polite">
+        <div class="summary-card"><span>Passport photo file checks</span><strong id="photo-summary">Waiting for file</strong></div>
+        <div class="summary-card"><span>Live photo</span><strong id="live-summary">Not captured</strong></div>
+        <div class="summary-card"><span>Triple signature file checks</span><strong id="signature-summary">Waiting for file</strong></div>
+    </section>
+
+    <section class="panel" aria-labelledby="photo-title">
+        <div class="panel-heading">
+            <h2 id="photo-title">1. Passport-size photograph</h2>
+            <span class="spec-badge">photo.jpg · 20–200 KB</span>
+        </div>
+        <p class="section-copy">The PDF requires a recent, clear, colour JPG with the full frontal face centered and covering at least 75% of the photo. The requirements below separate machine-checkable file rules from visual checks that need human review.</p>
+        <div class="upload-row">
+            <div>
+                <label class="file-label" for="photo-upload">Choose passport photo</label>
+                <input class="file-input" id="photo-upload" name="photo" type="file" accept="image/*">
+                <p class="file-meta" id="photo-meta">Expected exact filename: <code>photo.jpg</code>. Size limits are inclusive.</p>
+                <div class="results" id="photo-results" aria-live="polite">
+                    <div class="result" data-state="info"><span class="result-icon">i</span><span>Choose an image to run file checks.</span></div>
+                </div>
+            </div>
+            <div class="preview" id="photo-preview"><span class="preview-placeholder">Passport photo preview</span></div>
+        </div>
+        <h3 style="margin-top:20px">Visual checklist — review the preview yourself</h3>
+        <ul class="checks">
+            <li class="check"><input id="photo-check-coverage" type="checkbox" data-summary="photo"><label for="photo-check-coverage">Face fills at least 75% of the photo and stays fully in frame.</label></li>
+            <li class="check"><input id="photo-check-front" type="checkbox" data-summary="photo"><label for="photo-check-front">Frontal view; head is centered and aligned straight toward the camera.</label></li>
+            <li class="check"><input id="photo-check-ears" type="checkbox" data-summary="photo"><label for="photo-check-ears">Both ear lobes and clear face edges are visible.</label></li>
+            <li class="check"><input id="photo-check-white" type="checkbox" data-summary="photo"><label for="photo-check-white">Background is plain white, with no shadows on face or background.</label></li>
+            <li class="check"><input id="photo-check-clear" type="checkbox" data-summary="photo"><label for="photo-check-clear">Photo is recent, clear, in colour, and not blurred.</label></li>
+            <li class="check"><input id="photo-check-eyes" type="checkbox" data-summary="photo"><label for="photo-check-eyes">Eyes are open and not hidden by hair; glasses have no glare.</label></li>
+            <li class="check"><input id="photo-check-expression" type="checkbox" data-summary="photo"><label for="photo-check-expression">Natural expression; no grin, frown, or raised eyebrows.</label></li>
+            <li class="check"><input id="photo-check-restrictions" type="checkbox" data-summary="photo"><label for="photo-check-restrictions">No uniform, dark background, dark/coloured glasses, or signature on photo.</label></li>
+        </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="live-title">
+        <div class="panel-heading">
+            <h2 id="live-title">2. Mandatory live photograph</h2>
+            <span class="spec-badge">Camera · mobile camera · compare</span>
+        </div>
+        <p class="section-copy">Test the browser's webcam-permission flow or choose a live image on a phone. After capture, compare it with the passport image and confirm the same person is shown. This page does not perform biometric face recognition.</p>
+        <div class="camera-grid">
+            <div>
+                <div class="camera-view" id="camera-view">
+                    <video id="camera-video" autoplay playsinline hidden></video>
+                    <span class="camera-placeholder" id="camera-placeholder">Camera is stopped. Start camera or use a mobile capture.</span>
+                </div>
+                <div class="camera-controls">
+                    <button class="button primary" id="camera-start" type="button">Start camera</button>
+                    <button class="button capture" id="camera-capture" type="button" disabled>Capture live photo</button>
+                    <button class="button" id="camera-stop" type="button" disabled>Stop camera</button>
+                </div>
+                <canvas id="camera-canvas" class="sr-only"></canvas>
+                <div class="results" id="camera-results" aria-live="polite">
+                    <div class="result" data-state="info"><span class="result-icon">i</span><span>No live photo captured yet. Camera access requires HTTPS or localhost.</span></div>
+                </div>
+            </div>
+            <div>
+                <label class="file-label" for="live-upload">Or select/capture from a mobile device</label>
+                <input class="file-input" id="live-upload" name="live-photo" type="file" accept="image/*" capture="user">
+                <p class="file-meta">On a phone, open this page and use the camera option. Capture in good lighting with the face clearly visible.</p>
+                <div class="preview" id="live-preview"><span class="preview-placeholder">Live photo preview</span></div>
+                <div class="checks" style="grid-template-columns:1fr">
+                    <li class="check"><input id="live-check-match" type="checkbox" data-summary="live"><label for="live-check-match">I visually compared both previews and confirm the live photo matches the passport photo.</label></li>
+                    <li class="check"><input id="live-check-clear" type="checkbox" data-summary="live"><label for="live-check-clear">Live photo is well lit and clearly shows the candidate's face.</label></li>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel" aria-labelledby="signature-title">
+        <div class="panel-heading">
+            <h2 id="signature-title">3. Triple signature</h2>
+            <span class="spec-badge">signature.jpg · 20–100 KB · 350–500 px</span>
+        </div>
+        <p class="section-copy">Upload one JPG containing exactly three signatures in a vertical stack. The stated pixel range is checked on both width and height (each 350–500 px). Ink count and paper-colour signals are advisory only; confirm the visual details below.</p>
+        <div class="upload-row">
+            <div>
+                <label class="file-label" for="signature-upload">Choose scanned signature image</label>
+                <input class="file-input" id="signature-upload" name="signature" type="file" accept="image/*">
+                <p class="file-meta" id="signature-meta">Expected exact filename: <code>signature.jpg</code>. Size and dimensions are inclusive.</p>
+                <div class="results" id="signature-results" aria-live="polite">
+                    <div class="result" data-state="info"><span class="result-icon">i</span><span>Choose an image to run file checks.</span></div>
+                </div>
+            </div>
+            <div class="preview" id="signature-preview"><span class="preview-placeholder">Triple signature preview</span></div>
+        </div>
+        <h3 style="margin-top:20px">Visual checklist — review the preview yourself</h3>
+        <ul class="checks">
+            <li class="check"><input id="signature-check-count" type="checkbox" data-summary="signature"><label for="signature-check-count">Exactly three handwritten signatures appear in this single image.</label></li>
+            <li class="check"><input id="signature-check-vertical" type="checkbox" data-summary="signature"><label for="signature-check-vertical">Signatures are arranged vertically, one below the other.</label></li>
+            <li class="check"><input id="signature-check-spacing" type="checkbox" data-summary="signature"><label for="signature-check-spacing">There is adequate, visible space between each signature.</label></li>
+            <li class="check"><input id="signature-check-ink" type="checkbox" data-summary="signature"><label for="signature-check-ink">All three are in black ink on plain white paper (no lines or colour).</label></li>
+            <li class="check"><input id="signature-check-quality" type="checkbox" data-summary="signature"><label for="signature-check-quality">Image is sharp, clear, well lit, upright, and not rotated or upside down.</label></li>
+            <li class="check"><input id="signature-check-own" type="checkbox" data-summary="signature"><label for="signature-check-own">The signatures are the candidate's own signatures.</label></li>
+        </ul>
+        <p class="advisory" id="signature-advisory">Automated ink/background analysis will appear here as a non-blocking hint; it cannot reliably count handwriting.</p>
+    </section>
+
+    <details>
+        <summary>Extension stress-test checklist</summary>
+        <ol>
+            <li>Try exact and incorrect filenames (<code>photo.jpg</code> / <code>Photo.jpg</code> / <code>photo.png</code>) and watch the file-rule results.</li>
+            <li>Exercise inclusive boundaries: photo 20 KB and 200 KB; signature 20 KB and 100 KB. Also test one byte below and above each boundary.</li>
+            <li>Try renamed non-JPEG content, corrupt JPEGs, unsupported files, and images that fail to decode.</li>
+            <li>For signature, test width/height at 349, 350, 500, and 501 px, plus one, two, three, and horizontally arranged signatures.</li>
+            <li>Test with an image selected before and after ticking visual checks; verify the live summary changes as checks are updated.</li>
+            <li>Test camera permission denied, unavailable camera, capture, stop, and mobile camera upload. Confirm the page remains usable without camera access.</li>
+        </ol>
+    </details>
+
+    <p class="footer">All file validation and previews run locally in this page. Visual face coverage, identity matching, signature count, orientation, paper, and image-quality requirements need human confirmation; automated hints are not an official acceptance decision.</p>
+</main>
+
+<script>
+(() => {
+    const PHOTO_MIN = 20 * 1024;
+    const PHOTO_MAX = 200 * 1024;
+    const SIGNATURE_MIN = 20 * 1024;
+    const SIGNATURE_MAX = 100 * 1024;
+    const objectUrls = new Map();
+    let cameraStream = null;
+    let cameraCaptureUrl = null;
+    let cameraCaptureBlob = null;
+
+    const ids = (name) => document.getElementById(name);
+
+    function setResults(root, checks) {
+        root.replaceChildren(...checks.map(({ state, text }) => {
+            const row = document.createElement("div");
+            row.className = "result";
+            row.dataset.state = state;
+            const icon = document.createElement("span");
+            icon.className = "result-icon";
+            icon.textContent = state === "pass" ? "✓" : state === "fail" ? "×" : "i";
+            const message = document.createElement("span");
+            message.textContent = text;
+            row.append(icon, message);
+            return row;
+        }));
+    }
+
+    function setPreview(input, preview, meta, imageLabel) {
+        const file = input.files && input.files[0];
+        const previousUrl = objectUrls.get(input.id);
+        if (previousUrl) URL.revokeObjectURL(previousUrl);
+        objectUrls.delete(input.id);
+        preview.replaceChildren();
+        if (!file) {
+            const placeholder = document.createElement("span");
+            placeholder.className = "preview-placeholder";
+            placeholder.textContent = `${imageLabel} preview`;
+            preview.append(placeholder);
+            if (meta) meta.textContent = "No file selected.";
+            return null;
+        }
+
+        const url = URL.createObjectURL(file);
+        objectUrls.set(input.id, url);
+        const image = new Image();
+        image.alt = imageLabel;
+        image.onload = () => {
+            if (objectUrls.get(input.id) !== url) return;
+            if (meta) meta.textContent = `${file.name} · ${(file.size / 1024).toFixed(2)} KB · ${image.naturalWidth} × ${image.naturalHeight} px`;
+        };
+        image.onerror = () => {
+            if (objectUrls.get(input.id) === url && meta) meta.textContent = `${file.name} · preview could not be decoded`;
+        };
+        image.src = url;
+        preview.append(image);
+        if (meta) meta.textContent = `${file.name} · ${(file.size / 1024).toFixed(2)} KB · reading image…`;
+        return { file, url, image };
+    }
+
+    async function isJpeg(file) {
+        if (file.size < 4) return false;
+        const start = new Uint8Array(await file.slice(0, 3).arrayBuffer());
+        const end = new Uint8Array(await file.slice(-2).arrayBuffer());
+        return start[0] === 0xff && start[1] === 0xd8 && start[2] === 0xff &&
+            end[0] === 0xff && end[1] === 0xd9;
+    }
+
+    async function inspectFile(file, spec) {
+        const [jpeg, image] = await Promise.all([
+            isJpeg(file),
+            new Promise((resolve) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => { URL.revokeObjectURL(url); resolve({ width: img.naturalWidth, height: img.naturalHeight }); };
+                img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+                img.src = url;
+            })
+        ]);
+        const checks = [
+            { state: file.name === spec.filename ? "pass" : "fail", text: `Filename: ${file.name === spec.filename ? "exact match" : `expected ${spec.filename}, got ${file.name}`}.` },
+            { state: jpeg ? "pass" : "fail", text: `JPEG content: ${jpeg ? "valid JPEG markers found" : "file is not a complete JPEG image"}.` },
+            { state: file.size >= spec.min && file.size <= spec.max ? "pass" : "fail", text: `File size: ${(file.size / 1024).toFixed(2)} KB; allowed ${spec.min / 1024}–${spec.max / 1024} KB (inclusive).` },
+            { state: image ? "pass" : "fail", text: image ? `Image decoded: ${image.width} × ${image.height} px.` : "Image could not be decoded." }
+        ];
+        if (spec.dimensions) {
+            const validDimensions = image && image.width >= spec.dimensions.min && image.width <= spec.dimensions.max &&
+                image.height >= spec.dimensions.min && image.height <= spec.dimensions.max;
+            checks.push({
+                state: validDimensions ? "pass" : "fail",
+                text: `Dimensions: ${image ? `${image.width} × ${image.height}` : "unavailable"} px; both sides must be ${spec.dimensions.min}–${spec.dimensions.max} px.`
+            });
+        }
+        return { checks, image };
+    }
+
+    function updateSummary(type, fileChecksPass) {
+        const checkboxes = [...document.querySelectorAll(`[data-summary="${type}"]`)];
+        const manualPass = checkboxes.length > 0 && checkboxes.every((checkbox) => checkbox.checked);
+        const allPass = fileChecksPass && manualPass;
+        const target = ids(type === "photo" ? "photo-summary" : "signature-summary");
+        target.textContent = fileChecksPass === null
+            ? "Waiting for file"
+            : !fileChecksPass ? "File checks failed"
+                : allPass ? "All checks passed" : `${checkboxes.filter((checkbox) => checkbox.checked).length}/${checkboxes.length} visual checks`;
+        return allPass;
+    }
+
+    function updateLiveSummary() {
+        const checks = [...document.querySelectorAll('[data-summary="live"]')];
+        const hasLivePhoto = Boolean(cameraCaptureBlob || (ids("live-upload").files && ids("live-upload").files[0]));
+        const hasPassportPhoto = Boolean(ids("photo-upload").files && ids("photo-upload").files[0]);
+        const allPass = hasLivePhoto && hasPassportPhoto && checks.every((checkbox) => checkbox.checked);
+        ids("live-summary").textContent = !hasPassportPhoto
+            ? "Upload passport photo first"
+            : allPass ? "Reviewed" : hasLivePhoto ? `${checks.filter((checkbox) => checkbox.checked).length}/${checks.length} reviewed` : "Not captured";
+    }
+
+    async function validatePhoto() {
+        const input = ids("photo-upload");
+        const file = input.files && input.files[0];
+        updateLiveSummary();
+        const preview = ids("photo-preview");
+        const meta = ids("photo-meta");
+        if (!file) {
+            setPreview(input, preview, meta, "Passport photo");
+            setResults(ids("photo-results"), [{ state: "info", text: "Choose an image to run file checks." }]);
+            updateSummary("photo", null);
+            return;
+        }
+        setPreview(input, preview, meta, "Passport photo");
+        setResults(ids("photo-results"), [{ state: "info", text: "Checking file name, JPEG content, size, and image decode…" }]);
+        let checks;
+        try {
+            ({ checks } = await inspectFile(file, { filename: "photo.jpg", min: PHOTO_MIN, max: PHOTO_MAX }));
+        } catch (error) {
+            if (input.files[0] !== file) return;
+            const reason = error instanceof Error ? error.message : "Unknown file read error.";
+            setResults(ids("photo-results"), [{ state: "fail", text: `Could not inspect file: ${reason}` }]);
+            updateSummary("photo", false);
+            return;
+        }
+        if (input.files[0] !== file) return;
+        setResults(ids("photo-results"), checks);
+        updateSummary("photo", checks.every((check) => check.state === "pass"));
+    }
+
+    async function validateSignature() {
+        const input = ids("signature-upload");
+        const file = input.files && input.files[0];
+        const preview = ids("signature-preview");
+        const meta = ids("signature-meta");
+        const advisory = ids("signature-advisory");
+        if (!file) {
+            setPreview(input, preview, meta, "Triple signature");
+            setResults(ids("signature-results"), [{ state: "info", text: "Choose an image to run file checks." }]);
+            advisory.textContent = "Automated ink/background analysis will appear here as a non-blocking hint; it cannot reliably count handwriting.";
+            updateSummary("signature", null);
+            return;
+        }
+        setPreview(input, preview, meta, "Triple signature");
+        setResults(ids("signature-results"), [{ state: "info", text: "Checking file name, JPEG content, size, dimensions, and image decode…" }]);
+        let checks, image;
+        try {
+            ({ checks, image } = await inspectFile(file, {
+                filename: "signature.jpg",
+                min: SIGNATURE_MIN,
+                max: SIGNATURE_MAX,
+                dimensions: { min: 350, max: 500 }
+            }));
+        } catch (error) {
+            if (input.files[0] !== file) return;
+            const reason = error instanceof Error ? error.message : "Unknown file read error.";
+            setResults(ids("signature-results"), [{ state: "fail", text: `Could not inspect file: ${reason}` }]);
+            advisory.textContent = "Visual analysis unavailable because the file could not be inspected.";
+            updateSummary("signature", false);
+            return;
+        }
+        if (input.files[0] !== file) return;
+        setResults(ids("signature-results"), checks);
+        updateSummary("signature", checks.every((check) => check.state === "pass"));
+        if (image) {
+            try {
+                const analysis = await analyzeSignature(file, image);
+                if (input.files[0] === file) advisory.textContent = analysis;
+            } catch (error) {
+                const reason = error instanceof Error ? error.message : "Unknown image analysis error.";
+                advisory.textContent = `Visual analysis failed: ${reason}`;
+            }
+        } else {
+            advisory.textContent = "Visual analysis unavailable because the image could not be decoded.";
+        }
+    }
+
+    async function analyzeSignature(file, imageInfo) {
+        const url = URL.createObjectURL(file);
+        try {
+            const image = await new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = () => reject(new Error("Image could not be decoded."));
+                img.src = url;
+            });
+            const canvas = document.createElement("canvas");
+            canvas.width = imageInfo.width;
+            canvas.height = imageInfo.height;
+            const context = canvas.getContext("2d", { willReadFrequently: true });
+            if (!context) throw new Error("Canvas is unavailable.");
+            context.drawImage(image, 0, 0);
+            const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+            let lightPixels = 0;
+            let darkPixels = 0;
+            const rowInk = new Uint32Array(canvas.height);
+            for (let y = 0; y < canvas.height; y += 1) {
+                for (let x = 0; x < canvas.width; x += 1) {
+                    const index = (y * canvas.width + x) * 4;
+                    const r = data[index], g = data[index + 1], b = data[index + 2];
+                    const luminance = (r * 299 + g * 587 + b * 114) / 1000;
+                    if (luminance >= 230) lightPixels += 1;
+                    if (luminance < 100) {
+                        darkPixels += 1;
+                        rowInk[y] += 1;
+                    }
+                }
+            }
+            const total = canvas.width * canvas.height;
+            const lightPercent = Math.round(lightPixels * 100 / total);
+            const darkPercent = (darkPixels * 100 / total).toFixed(1);
+            const rowThreshold = Math.max(2, Math.floor(canvas.width * 0.004));
+            let bands = 0, active = false;
+            for (const ink of rowInk) {
+                if (ink >= rowThreshold && !active) bands += 1;
+                active = ink >= rowThreshold;
+            }
+            return `Automated hint only: ${lightPercent}% of pixels are near-white; ${darkPercent}% are dark; detected ${bands} horizontal ink band(s). Handwriting, black ink, white paper, spacing, and exactly three signatures still require visual confirmation.`;
+        } finally {
+            URL.revokeObjectURL(url);
+        }
+    }
+
+    function setLivePreview(blob, filename) {
+        if (cameraCaptureUrl) URL.revokeObjectURL(cameraCaptureUrl);
+        const uploadUrl = objectUrls.get("live-upload");
+        if (uploadUrl) URL.revokeObjectURL(uploadUrl);
+        objectUrls.delete("live-upload");
+        cameraCaptureBlob = blob;
+        cameraCaptureUrl = URL.createObjectURL(blob);
+        const preview = ids("live-preview");
+        const image = new Image();
+        image.alt = "Live photograph";
+        image.src = cameraCaptureUrl;
+        preview.replaceChildren(image);
+        ids("camera-results").replaceChildren();
+        setResults(ids("camera-results"), [{ state: "pass", text: `${filename} captured as JPEG (${(blob.size / 1024).toFixed(2)} KB). Compare it with the passport photo.` }]);
+        ids("live-upload").value = "";
+        updateLiveSummary();
+    }
+
+    async function startCamera() {
+        const result = ids("camera-results");
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            setResults(result, [{ state: "fail", text: "Camera API is unavailable. Use HTTPS/localhost or select a mobile photo instead." }]);
+            return;
+        }
+        try {
+            cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+            const video = ids("camera-video");
+            video.srcObject = cameraStream;
+            video.hidden = false;
+            ids("camera-placeholder").hidden = true;
+            ids("camera-capture").disabled = false;
+            ids("camera-stop").disabled = false;
+            ids("camera-start").disabled = true;
+            setResults(result, [{ state: "info", text: "Camera is active. Capture when the face is clearly visible and well lit." }]);
+        } catch (error) {
+            const reason = error && error.name ? `${error.name}: ${error.message}` : "Camera permission or device error.";
+            setResults(result, [{ state: "fail", text: `${reason} You can continue with mobile capture.` }]);
+        }
+    }
+
+    function stopCamera() {
+        if (cameraStream) {
+            cameraStream.getTracks().forEach((track) => track.stop());
+            cameraStream = null;
+        }
+        const video = ids("camera-video");
+        video.pause();
+        video.srcObject = null;
+        video.hidden = true;
+        ids("camera-placeholder").hidden = false;
+        ids("camera-capture").disabled = true;
+        ids("camera-stop").disabled = true;
+        ids("camera-start").disabled = false;
+    }
+
+    function captureCamera() {
+        const video = ids("camera-video");
+        if (!cameraStream || !video.videoWidth || !video.videoHeight) {
+            setResults(ids("camera-results"), [{ state: "fail", text: "Camera is not ready yet. Wait for the preview, then capture." }]);
+            return;
+        }
+        const canvas = ids("camera-canvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext("2d");
+        if (!context) {
+            setResults(ids("camera-results"), [{ state: "fail", text: "Could not capture: browser canvas is unavailable." }]);
+            return;
+        }
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        stopCamera();
+        canvas.toBlob((blob) => {
+            if (!blob) {
+                setResults(ids("camera-results"), [{ state: "fail", text: "Browser could not encode the captured photo." }]);
+                return;
+            }
+            setLivePreview(blob, "camera-live-photo.jpg");
+        }, "image/jpeg", 0.92);
+    }
+
+    ids("photo-upload").addEventListener("change", validatePhoto);
+    ids("signature-upload").addEventListener("change", validateSignature);
+    ids("live-upload").addEventListener("change", () => {
+        const input = ids("live-upload");
+        const file = input.files && input.files[0];
+        stopCamera();
+        if (cameraCaptureUrl) URL.revokeObjectURL(cameraCaptureUrl);
+        cameraCaptureUrl = null;
+        cameraCaptureBlob = null;
+        setPreview(input, ids("live-preview"), null, "Live photo");
+        if (file) {
+            updateLiveSummary();
+            setResults(ids("camera-results"), [{ state: "info", text: `${file.name} selected. Review the preview and confirm the visual match.` }]);
+        } else {
+            cameraCaptureBlob = null;
+            updateLiveSummary();
+        }
+    });
+    document.querySelectorAll("[data-summary]").forEach((checkbox) => {
+        checkbox.addEventListener("change", () => {
+            if (checkbox.dataset.summary === "live") updateLiveSummary();
+            else {
+                const fileInput = ids(checkbox.dataset.summary === "photo" ? "photo-upload" : "signature-upload");
+                const hasFile = Boolean(fileInput.files && fileInput.files[0]);
+                if (hasFile) {
+                    const results = ids(checkbox.dataset.summary === "photo" ? "photo-results" : "signature-results");
+                    updateSummary(checkbox.dataset.summary, [...results.querySelectorAll(".result")].every((row) => row.dataset.state === "pass"));
+                }
+            }
+        });
+    });
+    ids("camera-start").addEventListener("click", startCamera);
+    ids("camera-stop").addEventListener("click", stopCamera);
+    ids("camera-capture").addEventListener("click", captureCamera);
+    window.addEventListener("pagehide", () => {
+        stopCamera();
+        for (const url of objectUrls.values()) URL.revokeObjectURL(url);
+        if (cameraCaptureUrl) URL.revokeObjectURL(cameraCaptureUrl);
+    });
+})();
+</script>
+</body>
+</html>

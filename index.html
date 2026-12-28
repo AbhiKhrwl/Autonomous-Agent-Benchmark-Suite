@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:,">
     <title>Sovereign QA: Autonomous Agent Benchmark Suite</title>
     <style>
         :root { --gov-blue: #004a99; --gov-orange: #ff9933; --gov-green: #138808; --bg-body: #0d1117; --bg-section: #161b22; --border-color: #30363d; --text-main: #c9d1d9; --text-dim: #8b949e; --accent: #58a6ff; }
@@ -16,7 +17,7 @@
         .header h1 { font-size: 2.2rem; letter-spacing: 2px; color: white; margin-bottom: 10px; }
         .header p { color: var(--text-dim); font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
         
-        .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+        .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
         
         .card { background: #010409; border: 1px solid var(--border-color); border-radius: 10px; padding: 30px; transition: 0.3s; cursor: pointer; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
         .card:hover { border-color: var(--gov-orange); transform: translateY(-5px); box-shadow: 0 10px 20px rgba(255,153,51,0.1); }
@@ -33,10 +34,6 @@
         .btn:hover { filter: brightness(1.1); }
 
         .footer { margin-top: 50px; text-align: center; font-size: 11px; color: #444; border-top: 1px solid var(--border-color); padding-top: 20px; }
-
-        @media (max-width: 850px) {
-            .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
 
         @media (max-width: 600px) {
             .dashboard { padding: 28px 20px; }
@@ -83,6 +80,16 @@
             <h2>DOCUMENT PORTAL</h2>
             <p>Three live PDF challenges with strict filename, file signature, and size checks. Requirements advance in place with no page refresh.</p>
             <div class="btn btn-document">Launch Document Portal</div>
+        </div>
+        </a>
+
+        <!-- PHOTO AND SIGNATURE QA CARD -->
+        <a href="photo-signature.html" style="text-decoration: none; color: inherit;">
+        <div class="card">
+            <span class="badge">LEVEL 4: IMAGE QA</span>
+            <h2>PHOTO &amp; SIGNATURE LAB</h2>
+            <p>Test passport-photo and triple-signature rules, exact file boundaries, live camera capture, mobile photo selection, and manual visual checks. Files stay local.</p>
+            <div class="btn btn-document">Launch Image QA Lab</div>
         </div>
         </a>
     </div>
